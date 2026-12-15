@@ -19,13 +19,29 @@ repositories {
 }
 
 dependencies {
+    // spring modulith
+    implementation 'org.springframework.modulith:spring-modulith-starter-core'
+
+    // spring starter
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // spring jpa
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // spring validation
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // spring webmvc
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+    // lombok
     compileOnly 'org.projectlombok:lombok'
-    runtimeOnly 'org.postgresql:postgresql'
     annotationProcessor 'org.projectlombok:lombok'
+
+    // postgresql
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // tests
     testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
