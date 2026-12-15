@@ -19,9 +19,19 @@ repositories {
     mavenCentral()
 }
 
+dependencyManagement {
+    imports {
+        mavenBom 'org.springframework.modulith:spring-modulith-bom:2.2.0'
+        mavenBom 'org.testcontainers:testcontainers-bom:2.0.5'
+    }
+}
+
 dependencies {
     // spring modulith
     implementation 'org.springframework.modulith:spring-modulith-starter-core'
+
+    // docker compose (local postgres)
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 
     // spring starter
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
@@ -50,6 +60,11 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
+
+    // testcontainers (postgres)
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
 }
 
 tasks.named('test') {
