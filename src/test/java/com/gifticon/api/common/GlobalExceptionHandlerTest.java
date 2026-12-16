@@ -123,13 +123,33 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void malformedJsonBody_fallsThroughToGenericHandler() throws Exception {
+  void malformedJsonBody_returns400NotTheGeneric500() throws Exception {
+    // a client mistake (bad JSON) must surface as 400, not a 500 that implies
+    // the server is broken.
     mockMvc
         .perform(post("/test/validate").contentType(MediaType.APPLICATION_JSON).content("not json"))
-        .andExpect(status().isInternalServerError())
-        .andExpect(jsonPath("$.code").value("COMMON_500_1"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("COMMON_400_1"))
         .andExpect(
             jsonPath("$.message").value(not(org.hamcrest.Matchers.containsString("not json"))));
+  }
+
+  @Test
+  void wrongHttpMethod_returns405WithMethodNotAllowedCode() throws Exception {
+    mockMvc
+        .perform(get("/test/validate"))
+        .andExpect(status().isMethodNotAllowed())
+        .andExpect(jsonPath("$.code").value("COMMON_405_1"))
+        .andExpect(jsonPath("$.message").value("허용되지 않은 HTTP 메서드입니다."));
+  }
+
+  @Test
+  void unsupportedMediaType_returns415WithUnsupportedMediaTypeCode() throws Exception {
+    mockMvc
+        .perform(post("/test/validate").contentType(MediaType.TEXT_PLAIN).content("name=foo"))
+        .andExpect(status().isUnsupportedMediaType())
+        .andExpect(jsonPath("$.code").value("COMMON_415_1"))
+        .andExpect(jsonPath("$.message").value("지원하지 않는 미디어 타입입니다."));
   }
 
   @Test
