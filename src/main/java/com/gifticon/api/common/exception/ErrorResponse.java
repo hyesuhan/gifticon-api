@@ -1,4 +1,4 @@
-package com.gifticon.api.common;
+package com.gifticon.api.common.exception;
 
 public record ErrorResponse(String code, String message) {
 

@@ -1,4 +1,4 @@
-package com.gifticon.api.common;
+package com.gifticon.api.common.exception;
 
 import org.springframework.http.HttpStatus;
 
