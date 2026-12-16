@@ -1,44 +1,66 @@
 package com.gifticon.api.ocr.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 @Entity
+@Table(name = "ocr_jobs")
 @Getter
 @NoArgsConstructor
 public class OcrJob {
 
-    @Id
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    private Long memberId;
+  @Column(name = "member_id")
+  private Long memberId;
 
-    private Long fileId;
+  @Column(name = "file_id")
+  private Long fileId;
 
-    private String provider;
+  @Column(length = 50)
+  private String provider;
 
-    private OcrStatus status;
+  @Enumerated(EnumType.STRING)
+  @Column(length = 20)
+  private OcrStatus status;
 
-    private String extractedBrand;
+  @Column(name = "extracted_brand", length = 100)
+  private String extractedBrand;
 
-    private String extractedProductName;
+  @Column(name = "extracted_product_name", length = 200)
+  private String extractedProductName;
 
-    private LocalDate extractedExpiresAt;
+  @Column(name = "extracted_expires_at")
+  private LocalDate extractedExpiresAt;
 
-    private byte barcodeCiphertext;
+  @Column(name = "barcode_ciphertext", length = 512)
+  private byte[] barcodeCiphertext;
 
-    private Long extractedPrice;
+  @Column(name = "extracted_price")
+  private Long extractedPrice;
 
-    private int attemptCount;
+  @Column(name = "attempt_count")
+  private int attemptCount;
 
-    private ErrorCode errorCode;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "error_code", length = 30)
+  private ErrorCode errorCode;
 
-    private LocalDateTime requestedAt;
+  @Column(name = "requested_at")
+  private LocalDateTime requestedAt;
 
-    private LocalDateTime completedAt;
+  @Column(name = "completed_at")
+  private LocalDateTime completedAt;
 }

@@ -4,6 +4,9 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.gifticon.api.common.exception.BusinessException;
+import com.gifticon.api.common.exception.CommonErrorCode;
+import com.gifticon.api.common.exception.ErrorCode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,22 +52,22 @@ class GlobalExceptionHandlerTest {
   @Validated
   static class TestController {
     @GetMapping("/test/business-error")
-    void businessError() {
+    void 비즈니스에러발생() {
       throw new BusinessException(CommonErrorCode.VALIDATION_ERROR);
     }
 
     @GetMapping("/test/conflict")
-    void conflict() {
+    void 충돌에러발생() {
       throw new BusinessException(TestErrorCode.CONFLICT);
     }
 
     @PostMapping("/test/validate")
-    String validate(@Valid @RequestBody TestRequest request) {
+    String 검증(@Valid @RequestBody TestRequest request) {
       return "ok";
     }
 
     @GetMapping("/test/unexpected")
-    void unexpected() {
+    void 예상치못한에러발생() {
       throw new RuntimeException("boom - should never reach client");
     }
   }
@@ -72,7 +75,7 @@ class GlobalExceptionHandlerTest {
   MockMvc mockMvc;
 
   @BeforeEach
-  void setUp() {
+  void 준비() {
     mockMvc =
         MockMvcBuilders.standaloneSetup(new TestController())
             .setControllerAdvice(new GlobalExceptionHandler())
@@ -80,7 +83,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void businessException_returnsItsOwnStatusAndCode() throws Exception {
+  void 비즈니스예외는_자신의_상태와_코드를_반환한다() throws Exception {
     mockMvc
         .perform(get("/test/business-error"))
         .andExpect(status().isBadRequest())
@@ -89,7 +92,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void businessException_withNon400Or500Status_passesStatusThrough() throws Exception {
+  void 비즈니스예외는_400이나500이_아닌_상태도_그대로_전달한다() throws Exception {
     mockMvc
         .perform(get("/test/conflict"))
         .andExpect(status().isConflict())
@@ -97,7 +100,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void validationFailure_returns400WithValidationErrorCode() throws Exception {
+  void 검증실패는_400과_검증오류코드를_반환한다() throws Exception {
     mockMvc
         .perform(
             post("/test/validate")
@@ -108,10 +111,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void validationFailure_withMultipleFieldsInvalid_stillReturnsSingleDeterministicResponse()
-      throws Exception {
-    // both `name` and `email` are blank: must still collapse to exactly one
-    // COMMON_400_1 response, not depend on which field error Spring picks first.
+  void 여러필드가_동시에_유효하지않아도_하나의_결정적인_응답을_반환한다() throws Exception {
     mockMvc
         .perform(
             post("/test/validate")
@@ -123,9 +123,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void malformedJsonBody_returns400NotTheGeneric500() throws Exception {
-    // a client mistake (bad JSON) must surface as 400, not a 500 that implies
-    // the server is broken.
+  void 잘못된형식의JSON본문은_일반적인500이_아닌_400을_반환한다() throws Exception {
     mockMvc
         .perform(post("/test/validate").contentType(MediaType.APPLICATION_JSON).content("not json"))
         .andExpect(status().isBadRequest())
@@ -135,7 +133,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void wrongHttpMethod_returns405WithMethodNotAllowedCode() throws Exception {
+  void 잘못된HTTP메서드는_405와_허용되지않은메서드코드를_반환한다() throws Exception {
     mockMvc
         .perform(get("/test/validate"))
         .andExpect(status().isMethodNotAllowed())
@@ -144,7 +142,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void unsupportedMediaType_returns415WithUnsupportedMediaTypeCode() throws Exception {
+  void 지원하지않는미디어타입은_415와_해당코드를_반환한다() throws Exception {
     mockMvc
         .perform(post("/test/validate").contentType(MediaType.TEXT_PLAIN).content("name=foo"))
         .andExpect(status().isUnsupportedMediaType())
@@ -153,7 +151,7 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void unexpectedException_returns500WithoutLeakingExceptionMessage() throws Exception {
+  void 예상치못한예외는_메시지노출없이_500을_반환한다() throws Exception {
     mockMvc
         .perform(get("/test/unexpected"))
         .andExpect(status().isInternalServerError())

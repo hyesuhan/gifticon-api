@@ -2,13 +2,15 @@ package com.gifticon.api.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gifticon.api.common.exception.CommonErrorCode;
+import com.gifticon.api.common.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
 class CommonErrorCodeTest {
 
   @Test
-  void validationError_hasExpectedFields() {
+  void 검증오류_코드값이_올바르다() {
     ErrorCode errorCode = CommonErrorCode.VALIDATION_ERROR;
     assertThat(errorCode.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     assertThat(errorCode.getCode()).isEqualTo("COMMON_400_1");
@@ -16,7 +18,7 @@ class CommonErrorCodeTest {
   }
 
   @Test
-  void internalError_hasExpectedFields() {
+  void 내부오류_코드값이_올바르다() {
     ErrorCode errorCode = CommonErrorCode.INTERNAL_ERROR;
     assertThat(errorCode.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     assertThat(errorCode.getCode()).isEqualTo("COMMON_500_1");
@@ -24,7 +26,7 @@ class CommonErrorCodeTest {
   }
 
   @Test
-  void methodNotAllowed_hasExpectedFields() {
+  void 허용되지않은메서드_코드값이_올바르다() {
     ErrorCode errorCode = CommonErrorCode.METHOD_NOT_ALLOWED;
     assertThat(errorCode.getStatus()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
     assertThat(errorCode.getCode()).isEqualTo("COMMON_405_1");
@@ -32,7 +34,7 @@ class CommonErrorCodeTest {
   }
 
   @Test
-  void unsupportedMediaType_hasExpectedFields() {
+  void 지원하지않는미디어타입_코드값이_올바르다() {
     ErrorCode errorCode = CommonErrorCode.UNSUPPORTED_MEDIA_TYPE;
     assertThat(errorCode.getStatus()).isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     assertThat(errorCode.getCode()).isEqualTo("COMMON_415_1");

@@ -1,4 +1,3 @@
 package com.gifticon.api.storage.domain;
 
-public enum ContentType {
-}
+public enum ContentType {}
